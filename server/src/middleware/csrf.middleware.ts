@@ -8,9 +8,12 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
  * Parses and returns the canonical origin (scheme://host:port) from a URL string,
  * or null if invalid/malformed.
  */
-function extractCanonicalOrigin(urlString: string): string | null {
+export function extractCanonicalOrigin(urlString: string): string | null {
   try {
     const url = new URL(urlString);
+    if (url.origin === "null") {
+      return null;
+    }
     return url.origin.toLowerCase();
   } catch {
     return null;
@@ -25,20 +28,6 @@ export const verifyOrigin = (
   // Safe read-only HTTP methods are exempt from CSRF checks
   if (SAFE_METHODS.has(req.method)) {
     return next();
-  }
-
-  // Reject explicit cross-site browser fetch metadata
-  const secFetchSite = req.headers["sec-fetch-site"];
-  if (
-    typeof secFetchSite === "string" &&
-    secFetchSite.toLowerCase() === "cross-site"
-  ) {
-    return next(
-      new AppError(
-        "Cross-site request blocked by browser fetch metadata policy",
-        403
-      )
-    );
   }
 
   const originHeader = req.headers.origin;
@@ -61,7 +50,9 @@ export const verifyOrigin = (
     );
   }
 
-  // If Origin header is present, validate it
+  let verifiedOriginMatch = false;
+
+  // If Origin header is present, validate it strictly against configured CLIENT_URL origin
   if (originHeader !== undefined) {
     if (typeof originHeader !== "string") {
       return next(new AppError("Malformed Origin header", 403));
@@ -82,9 +73,11 @@ export const verifyOrigin = (
         new AppError("Cross-origin request blocked by CSRF protection", 403)
       );
     }
+
+    verifiedOriginMatch = true;
   }
 
-  // If Referer header is present, validate it
+  // If Referer header is present, validate it strictly against configured CLIENT_URL origin
   if (refererHeader !== undefined) {
     if (typeof refererHeader !== "string") {
       return next(new AppError("Malformed Referer header", 403));
@@ -105,6 +98,27 @@ export const verifyOrigin = (
         new AppError("Cross-origin request blocked by CSRF protection", 403)
       );
     }
+  }
+
+  // Allow Sec-Fetch-Site: cross-site ONLY when Origin header was provided and strictly matched CLIENT_URL
+  const rawSecFetchSite = req.headers["sec-fetch-site"];
+  const secFetchSiteValues = Array.isArray(rawSecFetchSite)
+    ? rawSecFetchSite
+    : typeof rawSecFetchSite === "string"
+    ? [rawSecFetchSite]
+    : [];
+
+  const isCrossSite = secFetchSiteValues.some(
+    (v) => v.trim().toLowerCase() === "cross-site"
+  );
+
+  if (isCrossSite && !verifiedOriginMatch) {
+    return next(
+      new AppError(
+        "Cross-site request blocked by browser fetch metadata policy",
+        403
+      )
+    );
   }
 
   next();

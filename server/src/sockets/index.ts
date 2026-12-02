@@ -10,10 +10,12 @@ import {
 import { socketAuthMiddleware } from "./socket.middleware";
 import { registerWorkspaceHandlers } from "./workspace.handler";
 import { getSocketService, SocketService } from "./socket.service";
+import { extractCanonicalOrigin } from "../middleware/csrf.middleware";
 
 export function initSocketServer(
   httpServer: http.Server
 ): Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData> {
+  const allowedClientOrigin = extractCanonicalOrigin(env.CLIENT_URL) || env.CLIENT_URL;
   const io = new Server<
     ClientToServerEvents,
     ServerToClientEvents,
@@ -21,7 +23,7 @@ export function initSocketServer(
     SocketData
   >(httpServer, {
     cors: {
-      origin: env.CLIENT_URL,
+      origin: allowedClientOrigin,
       credentials: true,
     },
   });

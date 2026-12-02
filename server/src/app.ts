@@ -5,7 +5,7 @@ import { env } from "./config/env";
 import apiRouter from "./routes";
 import { notFoundHandler } from "./middleware/notFoundHandler";
 import { errorHandler } from "./middleware/errorHandler";
-import { verifyOrigin } from "./middleware/csrf.middleware";
+import { verifyOrigin, extractCanonicalOrigin } from "./middleware/csrf.middleware";
 
 const app: Application = express();
 
@@ -15,9 +15,11 @@ const app: Application = express();
 // without allowing clients to spoof upstream proxy hops.
 app.set("trust proxy", 1);
 
+const allowedClientOrigin = extractCanonicalOrigin(env.CLIENT_URL) || env.CLIENT_URL;
+
 app.use(
   cors({
-    origin: env.CLIENT_URL,
+    origin: allowedClientOrigin,
     credentials: true,
   })
 );
