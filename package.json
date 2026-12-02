@@ -1,0 +1,25 @@
+{
+  "name": "flowzen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-Native Collaborative Task Workspace with Live LLMOps Telemetry",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "client": "npm run --workspace=client",
+    "server": "npm run --workspace=server"
+  },
+  "keywords": [
+    "ai",
+    "collaboration",
+    "kanban",
+    "llmops",
+    "langfuse",
+    "neon",
+    "pgvector"
+  ],
+  "author": "Gorle Monisha",
+  "license": "UNLICENSED"
+}

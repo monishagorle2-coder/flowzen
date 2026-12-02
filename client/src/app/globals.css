@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: 220 33% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --primary: 233 82% 56%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 22% 94%;
+    --secondary-foreground: 222 47% 14%;
+    --muted: 220 20% 95%;
+    --muted-foreground: 220 14% 40%;
+    --accent: 228 45% 94%;
+    --accent-foreground: 222 47% 12%;
+    --destructive: 0 74% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 18% 87%;
+    --input: 220 18% 82%;
+    --ring: 233 82% 56%;
+    --radius: 0.625rem;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 224 38% 6%;
+    --foreground: 214 32% 94%;
+    --card: 224 34% 10%;
+    --card-foreground: 214 32% 94%;
+    --primary: 231 85% 63%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 223 30% 16%;
+    --secondary-foreground: 214 32% 94%;
+    --muted: 223 32% 13%;
+    --muted-foreground: 217 18% 66%;
+    --accent: 224 32% 18%;
+    --accent-foreground: 214 32% 96%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 223 24% 19%;
+    --input: 223 24% 22%;
+    --ring: 231 85% 65%;
+    --radius: 0.625rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background));
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+}
+
+/* Purposeful CSS motion keyframes (zero external animation dependency) */
+@keyframes flowzen-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes flowzen-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes flowzen-drawer-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes flowzen-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.flowzen-overlay-animate[data-state="open"] {
+  animation: flowzen-fade-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flowzen-dialog-animate[data-state="open"] {
+  animation: flowzen-dialog-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flowzen-drawer-animate[data-state="open"] {
+  animation: flowzen-drawer-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flowzen-menu-animate {
+  animation: flowzen-pop-in 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flowzen-fade-animate {
+  animation: flowzen-fade-in 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,4 @@
+You are an evaluation judge verifying consistency of parsed tasks.
+Evaluate whether the extracted title, priority, due date, and subtasks accurately reflect the original user prompt without hallucinations.
+Prompt: {{rawPrompt}}
+Result: {{parsedResult}}

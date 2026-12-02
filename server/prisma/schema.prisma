@@ -1,0 +1,179 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model User {
+  id           String            @id @default(cuid())
+  email        String            @unique
+  name         String?
+  passwordHash String
+  role         UserRole          @default(USER)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  ownedWorkspaces Workspace[]       @relation("WorkspaceOwner")
+  memberships     WorkspaceMember[]
+  tasks           Task[]            @relation("TaskOwner")
+  activities      TaskActivity[]
+  aiTraces        AITraceLog[]
+
+  @@map("users")
+}
+
+model Workspace {
+  id          String            @id @default(cuid())
+  name        String
+  description String?
+  ownerId     String
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  owner       User              @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  members     WorkspaceMember[]
+  tasks       Task[]
+  activities  TaskActivity[]
+  aiTraces    AITraceLog[]
+
+  @@index([ownerId])
+  @@map("workspaces")
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(MEMBER)
+  joinedAt    DateTime      @default(now())
+
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@index([workspaceId])
+  @@map("workspace_members")
+}
+
+model Task {
+  id          String         @id @default(cuid())
+  title       String
+  description String?
+  status      TaskStatus     @default(TODO)
+  priority    TaskPriority   @default(MEDIUM)
+  dueDate     DateTime?
+  subtasks    Json?          @default("[]")
+  workspaceId String
+  ownerId     String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  owner       User           @relation("TaskOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  activities  TaskActivity[]
+  embedding   TaskEmbedding?
+
+  @@index([workspaceId])
+  @@index([ownerId])
+  @@index([workspaceId, status])
+  @@index([workspaceId, priority])
+  @@index([workspaceId, dueDate])
+  @@map("tasks")
+}
+
+model TaskActivity {
+  id                String      @id @default(cuid())
+  taskId            String?
+  taskIdSnapshot    String
+  taskTitleSnapshot String
+  userId            String?
+  workspaceId       String?
+  action            String
+  fromStatus        TaskStatus?
+  toStatus          TaskStatus?
+  metadata          Json?
+  createdAt         DateTime    @default(now())
+
+  task              Task?       @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  user              User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  workspace         Workspace?  @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+
+  @@index([taskId])
+  @@index([taskIdSnapshot])
+  @@index([userId])
+  @@index([workspaceId])
+  @@index([createdAt])
+  @@map("task_activities")
+}
+
+model AITraceLog {
+  id              String     @id @default(cuid())
+  userId          String?
+  workspaceId     String?
+  promptVersion   String
+  modelUsed       String
+  latencyMs       Int
+  totalTokens     Int
+  confidenceScore Float?
+  fallbackUsed    Boolean    @default(false)
+  operationType   String?
+  traceId         String?
+  errorCategory   String?
+  createdAt       DateTime   @default(now())
+
+  user            User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  workspace       Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([promptVersion])
+  @@map("ai_trace_logs")
+}
+
+model TaskEmbedding {
+  id          String   @id @default(cuid())
+  taskId      String   @unique
+  contentHash String
+  embedding   Unsupported("vector(768)")
+  model       String   @default("gemini-embedding-001")
+  dimensions  Int      @default(768)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@map("task_embeddings")
+}
+
