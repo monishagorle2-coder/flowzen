@@ -9,7 +9,12 @@
   ],
   "scripts": {
     "client": "npm run --workspace=client",
-    "server": "npm run --workspace=server"
+    "server": "npm run --workspace=server",
+    "typecheck": "npm run typecheck --workspace=server && npm run typecheck --workspace=client",
+    "test": "npm run test --workspace=server && npm run test --workspace=client",
+    "test:unit": "npm run test:unit --workspace=server && npm run test --workspace=client",
+    "test:integration": "npm run test:integration --workspace=server",
+    "test:coverage": "npm run test:coverage --workspace=server && npm run test:coverage --workspace=client"
   },
   "keywords": [
     "ai",
